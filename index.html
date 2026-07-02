@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI学习伴学平台</title>
+<style>
+/* ============ RESET & BASE ============ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #F9F9FB 0%, #EFEDFF 100%);
+  min-height: 100vh;
+  color: #18191C;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ LAYOUT ============ */
+.app-container {
+  display: flex;
+  max-width: 1440px;
+  min-height: 900px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #FFFFFF;
+  border-right: 1px solid #F0EDFF;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0;
+  z-index: 10;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #5046E5;
+  border-bottom: 1px solid #F0EDFF;
+  margin-bottom: 16px;
+}
+
+.sidebar-logo svg {
+  width: 32px;
+  height: 32px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6B7280;
+  transition: all 0.15s ease;
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+}
+
+.nav-item:hover {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+.nav-item.active {
+  background: #EEECFF;
+  color: #5046E5;
+  font-weight: 600;
+}
+
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-item .nav-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: linear-gradient(135deg, #F9F9FB 0%, #EFEDFF 100%);
+}
+
+/* Top Tab Navigation */
+.top-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 24px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F0EDFF;
+  flex-shrink: 0;
+}
+
+.top-tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  border: none;
+  background: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.top-tab:hover {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+.top-tab.active {
+  background: #EEECFF;
+  color: #5046E5;
+  font-weight: 600;
+}
+
+/* Header Bar */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F0EDFF;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #18191C;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #F9F9FB;
+  border-radius: 10px;
+  border: 1px solid #F0EDFF;
+  width: 240px;
+}
+
+.search-box svg {
+  width: 16px;
+  height: 16px;
+  color: #9CA3AF;
+  flex-shrink: 0;
+}
+
+.search-box input {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13px;
+  color: #374151;
+  width: 100%;
+  font-family: inherit;
+}
+
+.search-box input::placeholder {
+  color: #9CA3AF;
+}
+
+.header-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+  color: #6B7280;
+  position: relative;
+}
+
+.header-icon:hover {
+  background: #F6F4FF;
+}
+
+.header-icon .badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: #EF4444;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #EEECFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5046E5;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* ============ PAGE CONTENT ============ */
+.page-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: none;
+}
+
+.page-content.active {
+  display: block;
+}
+
+/* ============ STATS CARDS ============ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stat-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.stat-card-icon.purple { background: #EEECFF; color: #5046E5; }
+.stat-card-icon.blue { background: #E0F2FE; color: #0284C7; }
+.stat-card-icon.green { background: #D1FAE5; color: #10B981; }
+.stat-card-icon.orange { background: #FFF7ED; color: #F97316; }
+
+.stat-card-change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.stat-card-change.up {
+  color: #10B981;
+  background: #ECFDF5;
+}
+
+.stat-card-change.down {
+  color: #EF4444;
+  background: #FEF2F2;
+}
+
+.stat-card-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1F2937;
+  line-height: 1;
+}
+
+.stat-card-label {
+  font-size: 13px;
+  color: #6B7280;
+}
+
+/* ============ TWO COLUMN LAYOUT ============ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+/* ============ CHART PLACEHOLDER ============ */
+.chart-placeholder {
+  height: 200px;
+  background: linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  gap: 16px;
+}
+
+.chart-bar {
+  flex: 1;
+  border-radius: 8px 8px 0 0;
+  position: relative;
+  min-width: 20px;
+  transition: height 0.3s ease;
+}
+
+.chart-bar-label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #6B7280;
+  white-space: nowrap;
+}
+
+/* ============ CHAT PREVIEW ============ */
+.chat-preview-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 85%;
+}
+
+.chat-bubble.ai {
+  background: #F6F4FF;
+  color: #374151;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble.user {
+  background: #5046E5;
+  color: #FFFFFF;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble-timestamp {
+  font-size: 10px;
+  color: #9CA3AF;
+  margin-top: 4px;
+}
+
+/* ============ ACTIVITY LIST ============ */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F9F9FB;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.activity-dot.purple { background: #5046E5; }
+.activity-dot.green { background: #10B981; }
+.activity-dot.blue { background: #0284C7; }
+.activity-dot.orange { background: #F97316; }
+
+.activity-text {
+  flex: 1;
+  font-size: 13px;
+  color: #374151;
+}
+
+.activity-time {
+  font-size: 11px;
+  color: #9CA3AF;
+  white-space: nowrap;
+}
+
+/* ============ TASK LIST ============ */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 16px;
+}
+
+.task-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: box-shadow 0.15s;
+}
+
+.task-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.task-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid #D1D5DB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: transparent;
+  transition: all 0.15s;
+}
+
+.task-checkbox.done {
+  background: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+
+.task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F2937;
+  margin-bottom: 2px;
+}
+
+.task-detail {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.task-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.task-tag.math { background: #FEE2E2; color: #DC2626; }
+.task-tag.english { background: #DBEAFE; color: #2563EB; }
+.task-tag.physics { background: #FEF3C7; color: #D97706; }
+.task-tag.chemistry { background: #D1FAE5; color: #059669; }
+.task-tag.all { background: #EEECFF; color: #5046E5; }
+
+.task-due {
+  font-size: 12px;
+  color: #6B7280;
+  flex-shrink: 0;
+}
+
+/* ============ PROFILE PAGE ============ */
+.profile-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5046E5, #8B5CF6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.profile-info h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 4px;
+}
+
+.profile-info .grade {
+  font-size: 14px;
+  color: #6B7280;
+}
+
+.profile-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #EEECFF;
+  color: #5046E5;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile-stat {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  text-align: center;
+}
+
+.profile-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #5046E5;
+}
+
+.profile-stat-label {
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 4px;
+}
+
+/* ============ TIMELINE ============ */
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #EEECFF;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -30px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #EEECFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #5046E5;
+}
+
+.timeline-date {
+  font-size: 12px;
+  color: #9CA3AF;
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+.timeline-desc {
+  font-size: 13px;
+  color: #6B7280;
+}
+
+/* ============ BADGES GRID ============ */
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.badge-item {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  transition: transform 0.15s;
+}
+
+.badge-item:hover {
+  transform: translateY(-2px);
+}
+
+.badge-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: linear-gradient(135deg, #EEECFF, #F0EDFF);
+}
+
+.badge-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 4px;
+}
+
+.badge-desc {
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+/* ============ ASSESSMENT CARD ============ */
+.assessment-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  margin-bottom: 20px;
+}
+
+.assessment-strengths, .assessment-weaknesses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.assessment-strengths .tag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: #D1FAE5;
+  color: #059669;
+}
+
+.assessment-weaknesses .tag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+/* ============ QUICK ACTIONS ============ */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.quick-action-btn {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.quick-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(80,70,229,0.1);
+}
+
+.quick-action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin: 0 auto 10px;
+  background: #EEECFF;
+}
+
+.quick-action-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+/* ============ SUBJECT TAGS ============ */
+.subject-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.subject-chip {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid #F0EDFF;
+  background: #FFFFFF;
+  color: #6B7280;
+  transition: all 0.15s;
+}
+
+.subject-chip:hover {
+  border-color: #5046E5;
+  color: #5046E5;
+}
+
+.subject-chip.active {
+  background: #5046E5;
+  color: #FFFFFF;
+  border-color: #5046E5;
+}
+
+/* ============ CHAT AREA ============ */
+.chat-area {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.chat-qa {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.chat-qa-question {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F2937;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.chat-qa-answer {
+  font-size: 13px;
+  color: #6B7280;
+  padding: 10px;
+  background: #F9F9FB;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+/* Chat input bar */
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 8px 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  border: 1px solid #F0EDFF;
+}
+
+.chat-input-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #374151;
+  font-family: inherit;
+}
+
+.chat-input-bar input::placeholder {
+  color: #9CA3AF;
+}
+
+.chat-input-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chat-input-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: #F6F4FF;
+  color: #5046E5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background 0.15s;
+}
+
+.chat-input-btn:hover {
+  background: #EEECFF;
+}
+
+.chat-input-btn.send {
+  background: #5046E5;
+  color: #FFFFFF;
+}
+
+.chat-input-btn.send:hover {
+  background: #4338CA;
+}
+
+/* ============ ANALYTICS ============ */
+.analytics-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.analytics-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  text-align: center;
+}
+
+.analytics-card-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #5046E5;
+}
+
+.analytics-card-label {
+  font-size: 13px;
+  color: #6B7280;
+  margin-top: 4px;
+}
+
+.analytics-card-sub {
+  font-size: 12px;
+  color: #9CA3AF;
+  margin-top: 4px;
+}
+
+/* Bar chart */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  height: 180px;
+  padding: 0 10px;
+}
+
+.bar-chart-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-chart-bar {
+  width: 100%;
+  max-width: 48px;
+  border-radius: 8px 8px 0 0;
+  transition: height 0.3s ease;
+  position: relative;
+}
+
+.bar-chart-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+.bar-chart-label {
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+/* Progress bars */
+.progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.progress-label {
+  width: 80px;
+  font-size: 13px;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.progress-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: #F0EDFF;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-value {
+  width: 40px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7280;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ============ ERROR NOTEBOOK TABLE ============ */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: #F9F9FB;
+  color: #6B7280;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.filter-tab:hover {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+.filter-tab.active {
+  background: #5046E5;
+  color: #FFFFFF;
+}
+
+.error-table {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.error-table-header {
+  display: grid;
+  grid-template-columns: 40px 1fr 100px 120px 80px;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #F9F9FB;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7280;
+  border-bottom: 1px solid #F0EDFF;
+}
+
+.error-table-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 100px 120px 80px;
+  gap: 12px;
+  padding: 14px 20px;
+  align-items: center;
+  border-bottom: 1px solid #F9F9FB;
+  font-size: 13px;
+  transition: background 0.15s;
+}
+
+.error-table-row:hover {
+  background: #F9F9FB;
+}
+
+.error-table-row:last-child {
+  border-bottom: none;
+}
+
+.error-subject-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.error-subject-icon.math { background: #FEE2E2; color: #DC2626; }
+.error-subject-icon.english { background: #DBEAFE; color: #2563EB; }
+.error-subject-icon.physics { background: #FEF3C7; color: #D97706; }
+.error-subject-icon.chemistry { background: #D1FAE5; color: #059669; }
+
+.error-status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.error-status.reviewing { background: #FEF3C7; color: #D97706; }
+.error-status.mastered { background: #D1FAE5; color: #059669; }
+.error-status.new { background: #FEE2E2; color: #DC2626; }
+
+/* ============ EMPTY STATE ============ */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9CA3AF;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.empty-state-sub {
+  font-size: 12px;
+  color: #D1D5DB;
+}
+
+/* ============ STUDY PLAN ============ */
+.plan-add-btn {
+  padding: 8px 20px;
+  background: #5046E5;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  margin-bottom: 20px;
+  transition: background 0.15s;
+}
+
+.plan-add-btn:hover {
+  background: #4338CA;
+}
+
+.plan-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6B7280;
+  margin-bottom: 12px;
+  margin-top: 20px;
+}
+
+.plan-section-title:first-child {
+  margin-top: 0;
+}
+
+.plan-task-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.plan-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5046E5;
+  min-width: 50px;
+}
+
+.plan-task-info {
+  flex: 1;
+}
+
+.plan-task-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+.plan-task-detail {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+/* ============ LOGIN PAGE ============ */
+.login-page {
+  display: none;
+  min-height: 100vh;
+  background: #FFFFFF;
+}
+
+.login-page.active {
+  display: flex;
+}
+
+.login-left {
+  flex: 1;
+  background: linear-gradient(135deg, #5046E5 0%, #8B5CF6 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-left::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 80%;
+  height: 200%;
+  background: rgba(255,255,255,0.03);
+  border-radius: 50%;
+}
+
+.login-left-logo {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  z-index: 1;
+}
+
+.login-left-tagline {
+  font-size: 16px;
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.login-left-illustration {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+  margin-top: 40px;
+  z-index: 1;
+}
+
+.login-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  max-width: 480px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-form h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1F2937;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.login-form .login-subtitle {
+  font-size: 14px;
+  color: #6B7280;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #1F2937;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-group input:focus {
+  border-color: #5046E5;
+  box-shadow: 0 0 0 3px rgba(80,70,229,0.08);
+}
+
+.form-group input.error {
+  border-color: #EF4444;
+}
+
+.form-group .error-text {
+  font-size: 12px;
+  color: #EF4444;
+  margin-top: 6px;
+  display: none;
+}
+
+.form-group.error .error-text {
+  display: block;
+}
+
+.form-group input.error + .error-text {
+  display: block;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #5046E5, #7C3AED);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  margin-top: 8px;
+}
+
+.login-btn:hover {
+  background: linear-gradient(135deg, #4338CA, #6D28D9);
+  transform: translateY(-1px);
+}
+
+.login-btn:disabled {
+  background: #D1D5DB;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E5E7EB;
+}
+
+.login-divider span {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.social-login {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.social-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all 0.15s;
+}
+
+.social-btn:hover {
+  border-color: #5046E5;
+  background: #F6F4FF;
+}
+
+.login-switch {
+  font-size: 13px;
+  color: #6B7280;
+  text-align: center;
+}
+
+.login-switch a {
+  color: #5046E5;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-switch a:hover {
+  text-decoration: underline;
+}
+
+/* ============ AI CHAT PAGE (Page 8) ============ */
+.ai-chat-layout {
+  display: flex;
+  min-height: 100%;
+  background: #FFFFFF;
+}
+
+.ai-chat-sidebar {
+  width: 240px;
+  min-width: 240px;
+  border-right: 1px solid #F0EDFF;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: #FFFFFF;
+}
+
+.ai-chat-sidebar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  border: none;
+  background: none;
+  font-family: inherit;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 12px;
+  transition: all 0.15s;
+}
+
+.ai-chat-sidebar-btn:hover {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+.ai-chat-sidebar-btn.new-chat {
+  background: #5046E5;
+  color: #FFFFFF;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.ai-chat-sidebar-btn.new-chat:hover {
+  background: #4338CA;
+}
+
+.chat-history-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-history-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-history-item:hover {
+  background: #F6F4FF;
+}
+
+.chat-history-item.active {
+  background: #EEECFF;
+  color: #5046E5;
+}
+
+/* Chat main area */
+.ai-chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ai-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #F0EDFF;
+}
+
+.ai-chat-model-badge {
+  padding: 4px 10px;
+  background: #EEECFF;
+  color: #5046E5;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ai-chat-accuracy {
+  padding: 4px 10px;
+  background: #D1FAE5;
+  color: #059669;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ai-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+}
+
+.chat-message.ai {
+  align-self: flex-start;
+}
+
+.chat-message-bubble {
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.chat-message.user .chat-message-bubble {
+  background: #5046E5;
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-message.ai .chat-message-bubble {
+  background: #F6F4FF;
+  color: #374151;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-message-time {
+  font-size: 11px;
+  color: #9CA3AF;
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+.chat-message.user .chat-message-time {
+  text-align: right;
+}
+
+.accuracy-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #F9F9FB;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #6B7280;
+}
+
+.accuracy-bar-fill {
+  flex: 1;
+  height: 4px;
+  background: #E5E7EB;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.accuracy-bar-fill-inner {
+  height: 100%;
+  background: #10B981;
+  border-radius: 2px;
+}
+
+.upload-tool-block {
+  border: 2px dashed #EEECFF;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FAFAFE;
+}
+
+.upload-tool-icon {
+  width: 40px;
+  height: 40px;
+  background: #EEECFF;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.upload-tool-info {
+  flex: 1;
+}
+
+.upload-tool-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+.upload-tool-status {
+  font-size: 11px;
+  color: #10B981;
+}
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 14px 18px;
+  background: #F6F4FF;
+  border-radius: 14px;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5046E5;
+  animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+.ai-chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #9CA3AF;
+}
+
+.ai-chat-empty-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.ai-chat-empty-text {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Chat composer */
+.chat-composer {
+  padding: 16px 20px;
+  border-top: 1px solid #F0EDFF;
+}
+
+.chat-composer-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  justify-content: center;
+}
+
+.composer-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #F0EDFF;
+  background: #FFFFFF;
+  cursor: pointer;
+  font-size: 11px;
+  color: #6B7280;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.composer-action-btn:hover {
+  border-color: #5046E5;
+  color: #5046E5;
+  background: #F6F4FF;
+}
+
+.composer-action-icon {
+  font-size: 18px;
+}
+
+.composer-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.composer-input-row input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  color: #374151;
+}
+
+.composer-input-row input:focus {
+  border-color: #5046E5;
+}
+
+.composer-input-row input::placeholder {
+  color: #9CA3AF;
+}
+
+.composer-send-btn {
+  padding: 12px 20px;
+  background: #5046E5;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.composer-send-btn:hover {
+  background: #4338CA;
+}
+
+/* ============ ANSWER RESULTS PAGE ============ */
+.result-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #F0EDFF;
+  background: #FFFFFF;
+}
+
+.result-trust-badge {
+  padding: 6px 14px;
+  background: #D1FAE5;
+  color: #059669;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-model-info {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.question-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.question-subject-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #EEECFF;
+  color: #5046E5;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.question-text {
+  font-size: 15px;
+  color: #1F2937;
+  line-height: 1.7;
+}
+
+.question-image-placeholder {
+  width: 100%;
+  height: 160px;
+  background: #F9F9FB;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  color: #9CA3AF;
+  font-size: 13px;
+  border: 1px dashed #E5E7EB;
+}
+
+/* Answer steps */
+.answer-step {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: #F9F9FB;
+  border-radius: 12px;
+}
+
+.answer-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5046E5;
+  margin-bottom: 6px;
+}
+
+.answer-step-content {
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.answer-final {
+  padding: 16px;
+  background: linear-gradient(135deg, #EEECFF, #F0EDFF);
+  border-radius: 12px;
+  margin-top: 16px;
+  border: 2px solid #5046E5;
+}
+
+.answer-final-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5046E5;
+  margin-bottom: 4px;
+}
+
+.answer-final-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+/* Knowledge tags */
+.knowledge-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.knowledge-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: #F6F4FF;
+  color: #5046E5;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.knowledge-tag:hover {
+  background: #EEECFF;
+}
+
+/* Action bar */
+.result-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.result-action-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-action-btn.primary {
+  background: #5046E5;
+  color: #FFFFFF;
+}
+
+.result-action-btn.primary:hover {
+  background: #4338CA;
+}
+
+.result-action-btn.secondary {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+.result-action-btn.secondary:hover {
+  background: #EEECFF;
+}
+
+.result-error-state {
+  text-align: center;
+  padding: 40px;
+  color: #EF4444;
+}
+
+.result-error-state .retry-link {
+  color: #5046E5;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ============ MISC ============ */
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.text-sm { font-size: 12px; }
+.text-gray { color: #6B7280; }
+
+/* No sidebar layout */
+.no-sidebar {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.no-sidebar.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hidden helper */
+.hidden { display: none !important; }
+
+/* Back button */
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: all 0.15s;
+  margin-bottom: 16px;
+}
+
+.back-btn:hover {
+  background: #F6F4FF;
+  color: #5046E5;
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5E7EB;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D1D5DB;
+}
+
+/* Responsive tweaks */
+@media (max-width: 1200px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .badges-grid { grid-template-columns: repeat(2, 1fr); }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .profile-stats { grid-template-columns: repeat(2, 1fr); }
+  .result-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .app-container { flex-direction: column; }
+  .sidebar { width: 100%; min-width: 100%; flex-direction: row; overflow-x: auto; padding: 12px; }
+  .sidebar-logo { border-bottom: none; margin-bottom: 0; padding: 0 12px; }
+  .sidebar-nav { flex-direction: row; }
+  .header-bar { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .search-box { width: 100%; }
+  .analytics-overview { grid-template-columns: 1fr; }
+  .error-table-header, .error-table-row { grid-template-columns: 32px 1fr 60px; }
+  .error-table-header > *:nth-child(4),
+  .error-table-row > *:nth-child(4) { display: none; }
+  .error-table-header > *:nth-child(5),
+  .error-table-row > *:nth-child(5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== MAIN APP LAYOUT ==================== -->
+<div class="app-container" id="mainApp">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#5046E5"/>
+        <path d="M8 22V12l6 5-6 5zm8-4l6-5v10l-6-5z" fill="white"/>
+      </svg>
+      AI学习伴学
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span> 首页
+      </button>
+      <button class="nav-item" data-page="growth">
+        <span class="nav-icon">🌱</span> 成长档案
+      </button>
+      <button class="nav-item" data-page="tutoring">
+        <span class="nav-icon">🤖</span> AI辅导
+      </button>
+      <button class="nav-item" data-page="analytics">
+        <span class="nav-icon">📊</span> 学情分析
+      </button>
+      <button class="nav-item" data-page="notebook">
+        <span class="nav-icon">📖</span> 错题本
+      </button>
+      <button class="nav-item" data-page="plan">
+        <span class="nav-icon">📅</span> 学习计划
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-content" id="mainContent">
+
+    <!-- Top Tabs -->
+    <div class="top-tabs" id="topTabs">
+      <button class="top-tab active" data-page="dashboard">学习概览</button>
+      <button class="top-tab" data-page="growth">成长档案</button>
+      <button class="top-tab" data-page="tutoring">AI辅导</button>
+      <button class="top-tab" data-page="analytics">学情分析</button>
+      <button class="top-tab" data-page="notebook">错题本</button>
+      <button class="top-tab" data-page="plan">学习计划</button>
+      <button class="top-tab" data-page="login">登录</button>
+      <button class="top-tab" data-page="chat">AI对话</button>
+      <button class="top-tab" data-page="results">解答结果</button>
+    </div>
+
+    <!-- Header Bar -->
+    <div class="header-bar" id="headerBar">
+      <h1 class="header-title" id="headerTitle">学习概览</h1>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#9CA3AF" stroke-width="1.5"/><path d="M11 11l3 3" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="搜索课程、题目...">
+        </div>
+        <div class="header-icon">
+          🔔
+          <span class="badge-dot"></span>
+        </div>
+        <div class="user-avatar">张</div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 1: Dashboard ===== -->
+    <div class="page-content active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon purple">⏱️</div>
+            <div class="stat-card-change up">↑ 12%</div>
+          </div>
+          <div class="stat-card-value">2.5<span style="font-size:16px;font-weight:500">h</span></div>
+          <div class="stat-card-label">学习时长</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon blue">✅</div>
+            <div class="stat-card-change up">↑ 8%</div>
+          </div>
+          <div class="stat-card-value">12</div>
+          <div class="stat-card-label">完成任务</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon green">🎯</div>
+            <div class="stat-card-change up">↑ 5%</div>
+          </div>
+          <div class="stat-card-value">87<span style="font-size:16px;font-weight:500">%</span></div>
+          <div class="stat-card-label">正确率</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon purple">💬</div>
+            <div class="stat-card-change up">新</div>
+          </div>
+          <div class="stat-card-value">8<span style="font-size:16px;font-weight:500">次</span></div>
+          <div class="stat-card-label">AI互动</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">学情趋势</div>
+            <div class="card-subtitle">近7天</div>
+          </div>
+          <div class="chart-placeholder">
+            <div class="chart-bar" style="height:60%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周一</span></div>
+            <div class="chart-bar" style="height:75%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周二</span></div>
+            <div class="chart-bar" style="height:50%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周三</span></div>
+            <div class="chart-bar" style="height:85%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周四</span></div>
+            <div class="chart-bar" style="height:70%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周五</span></div>
+            <div class="chart-bar" style="height:90%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周六</span></div>
+            <div class="chart-bar" style="height:65%;background:linear-gradient(180deg,#5046E5,#8B5CF6);"><span class="chart-bar-label">周日</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">AI助教</div>
+            <div class="card-subtitle">在线</div>
+          </div>
+          <div class="chat-preview-messages">
+            <div class="chat-bubble ai">
+              👋 你好！有什么学习问题需要我帮忙吗？
+              <div class="chat-bubble-timestamp">10:30</div>
+            </div>
+            <div class="chat-bubble user">
+              帮我解释一下二次函数的顶点式
+              <div class="chat-bubble-timestamp">10:31</div>
+            </div>
+            <div class="chat-bubble ai">
+              二次函数的顶点式为 <strong>y = a(x - h)² + k</strong>，其中 (h, k) 是抛物线的顶点坐标...
+              <div class="chat-bubble-timestamp">10:32</div>
+            </div>
+          </div>
+          <div class="activity-list">
+            <div class="card-title mb-16" style="margin-top:16px;">最近动态</div>
+            <div class="activity-item">
+              <div class="activity-dot purple"></div>
+              <div class="activity-text">完成了「二次函数」章节练习</div>
+              <div class="activity-time">2小时前</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div class="activity-text">AI辅导：解决了3道物理错题</div>
+              <div class="activity-time">4小时前</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div class="activity-text">完成英语阅读理解×2</div>
+              <div class="activity-time">昨天</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot orange"></div>
+              <div class="activity-text">获得「连续学习7天」徽章</div>
+              <div class="activity-time">昨天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">待办任务</div>
+      <div class="task-cards">
+        <div class="task-card">
+          <div class="task-checkbox">✓</div>
+          <div class="task-info">
+            <div class="task-name">完成数学第三章练习题</div>
+            <div class="task-detail">二次函数综合练习 · 共12题</div>
+          </div>
+          <span class="task-tag math">数学</span>
+          <span class="task-due">今天 18:00</span>
+        </div>
+        <div class="task-card">
+          <div class="task-checkbox done">✓</div>
+          <div class="task-info">
+            <div class="task-name" style="text-decoration:line-through;color:#9CA3AF;">英语阅读理解 Unit 5</div>
+            <div class="task-detail">已完成</div>
+          </div>
+          <span class="task-tag english">英语</span>
+          <span class="task-due">已完成</span>
+        </div>
+        <div class="task-card">
+          <div class="task-checkbox">✓</div>
+          <div class="task-info">
+            <div class="task-name">物理力学复习卷</div>
+            <div class="task-detail">牛顿定律综合应用</div>
+          </div>
+          <span class="task-tag physics">物理</span>
+          <span class="task-due">明天 10:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 2: 成长档案 ===== -->
+    <div class="page-content" id="page-growth">
+      <div class="profile-card">
+        <div class="profile-avatar">张</div>
+        <div class="profile-info">
+          <h3>张小明</h3>
+          <div class="grade">高二 · 理科</div>
+          <div class="profile-badges">
+            <span class="profile-badge">🌟 学习达人</span>
+            <span class="profile-badge">🔥 连续30天</span>
+            <span class="profile-badge">📚 阅读之星</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-value">128</div>
+          <div class="profile-stat-label">学习天数</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value">256h</div>
+          <div class="profile-stat-label">总时长</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value">48</div>
+          <div class="profile-stat-label">完成课程</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value">12</div>
+          <div class="profile-stat-label">获得徽章</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title mb-16">学习历程</div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot">📅</div>
+              <div class="timeline-date">2024年7月</div>
+              <div class="timeline-title">完成高二数学全部课程</div>
+              <div class="timeline-desc">掌握函数、几何、概率统计三大模块</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">🏆</div>
+              <div class="timeline-date">2024年6月</div>
+              <div class="timeline-title">获得「学习达人」徽章</div>
+              <div class="timeline-desc">连续30天完成每日学习任务</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">📈</div>
+              <div class="timeline-date">2024年5月</div>
+              <div class="timeline-title">数学成绩提升20%</div>
+              <div class="timeline-desc">从72分提升至87分</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">🚀</div>
+              <div class="timeline-date">2024年4月</div>
+              <div class="timeline-title">开始使用AI学习伴学</div>
+              <div class="timeline-desc">加入AI智能辅导学习计划</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-16">AI 综合评估</div>
+          <div class="mb-16">
+            <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">优势领域</div>
+            <div class="assessment-strengths">
+              <span class="tag">逻辑推理</span>
+              <span class="tag">空间想象</span>
+              <span class="tag">计算能力</span>
+              <span class="tag">记忆效率</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">待提升</div>
+            <div class="assessment-weaknesses">
+              <span class="tag">阅读理解</span>
+              <span class="tag">实验分析</span>
+              <span class="tag">作文表达</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">获得徽章</div>
+      <div class="badges-grid">
+        <div class="badge-item">
+          <div class="badge-icon">🌟</div>
+          <div class="badge-name">学习达人</div>
+          <div class="badge-desc">连续学习30天</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon">📚</div>
+          <div class="badge-name">阅读之星</div>
+          <div class="badge-desc">阅读100篇文章</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon">🎯</div>
+          <div class="badge-name">满分成就</div>
+          <div class="badge-desc">单科满分一次</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon">🔥</div>
+          <div class="badge-name">坚持之王</div>
+          <div class="badge-desc">连续打卡60天</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon">💡</div>
+          <div class="badge-name">AI探索者</div>
+          <div class="badge-desc">AI互动超100次</div>
+        </div>
+        <div class="badge-item" style="opacity:0.4;">
+          <div class="badge-icon">🔒</div>
+          <div class="badge-name">知识大师</div>
+          <div class="badge-desc">完成全部课程</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 3: AI智能辅导 ===== -->
+    <div class="page-content" id="page-tutoring">
+      <div class="quick-actions">
+        <button class="quick-action-btn">
+          <div class="quick-action-icon">📸</div>
+          <div class="quick-action-label">拍照解题</div>
+        </button>
+        <button class="quick-action-btn">
+          <div class="quick-action-icon">✏️</div>
+          <div class="quick-action-label">作业批改</div>
+        </button>
+        <button class="quick-action-btn">
+          <div class="quick-action-icon">📖</div>
+          <div class="quick-action-label">教材问答</div>
+        </button>
+        <button class="quick-action-btn">
+          <div class="quick-action-icon">✨</div>
+          <div class="quick-action-label">作文润色</div>
+        </button>
+      </div>
+
+      <div class="subject-filters">
+        <span class="subject-chip active">全部</span>
+        <span class="subject-chip">数学</span>
+        <span class="subject-chip">英语</span>
+        <span class="subject-chip">物理</span>
+        <span class="subject-chip">化学</span>
+      </div>
+
+      <div class="chat-area" id="tutorChatArea">
+        <div class="chat-qa">
+          <div class="chat-qa-question">
+            <span style="color:#5046E5;">Q:</span> 如何求解二次函数的最值？
+          </div>
+          <div class="chat-qa-answer">
+            对于二次函数 y = ax² + bx + c (a ≠ 0)：<br>
+            • 当 a > 0 时，函数在 x = -b/(2a) 处取得最小值<br>
+            • 当 a < 0 时，函数在 x = -b/(2a) 处取得最大值<br>
+            最小/最大值为 y = (4ac - b²)/(4a)
+          </div>
+        </div>
+        <div class="chat-qa">
+          <div class="chat-qa-question">
+            <span style="color:#5046E5;">Q:</span> 牛顿第二定律的公式是什么？
+          </div>
+          <div class="chat-qa-answer">
+            F = ma，其中 F 是合外力，m 是物体质量，a 是加速度。<br>
+            这是经典力学的核心定律之一。
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <button class="chat-input-btn">📎</button>
+        <input type="text" placeholder="输入你的学习问题...  |  Enter 发送" id="tutorInput">
+        <button class="chat-input-btn">🎤</button>
+        <button class="chat-input-btn send" onclick="sendTutorMessage()">→</button>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 4: 学情分析 ===== -->
+    <div class="page-content" id="page-analytics">
+      <div class="analytics-overview">
+        <div class="analytics-card">
+          <div class="analytics-card-value">87</div>
+          <div class="analytics-card-label">总体评分</div>
+          <div class="analytics-card-sub">优秀</div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-card-value">15</div>
+          <div class="analytics-card-label">班级排名</div>
+          <div class="analytics-card-sub">前30% · 共52人</div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-card-value">3</div>
+          <div class="analytics-card-label">薄弱知识点</div>
+          <div class="analytics-card-sub">需加强</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title mb-16">各科成绩</div>
+          <div class="bar-chart">
+            <div class="bar-chart-item">
+              <div class="bar-chart-value">92</div>
+              <div class="bar-chart-bar" style="height:140px;background:linear-gradient(180deg,#5046E5,#8B5CF6);"></div>
+              <div class="bar-chart-label">数学</div>
+            </div>
+            <div class="bar-chart-item">
+              <div class="bar-chart-value">85</div>
+              <div class="bar-chart-bar" style="height:129px;background:linear-gradient(180deg,#3B82F6,#60A5FA);"></div>
+              <div class="bar-chart-label">英语</div>
+            </div>
+            <div class="bar-chart-item">
+              <div class="bar-chart-value">78</div>
+              <div class="bar-chart-bar" style="height:118px;background:linear-gradient(180deg,#F59E0B,#FBBF24);"></div>
+              <div class="bar-chart-label">物理</div>
+            </div>
+            <div class="bar-chart-item">
+              <div class="bar-chart-value">88</div>
+              <div class="bar-chart-bar" style="height:134px;background:linear-gradient(180deg,#10B981,#34D399);"></div>
+              <div class="bar-chart-label">化学</div>
+            </div>
+            <div class="bar-chart-item">
+              <div class="bar-chart-value">82</div>
+              <div class="bar-chart-bar" style="height:124px;background:linear-gradient(180deg,#8B5CF6,#A78BFA);"></div>
+              <div class="bar-chart-label">语文</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-16">知识点掌握度</div>
+          <div class="progress-list">
+            <div class="progress-item">
+              <div class="progress-label">二次函数</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:92%;background:#5046E5;"></div></div>
+              <div class="progress-value">92%</div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">三角函数</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:78%;background:#3B82F6;"></div></div>
+              <div class="progress-value">78%</div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">力学</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:85%;background:#F59E0B;"></div></div>
+              <div class="progress-value">85%</div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">电学</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:65%;background:#EF4444;"></div></div>
+              <div class="progress-value">65%</div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">化学平衡</div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:88%;background:#10B981;"></div></div>
+              <div class="progress-value">88%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title mb-16">AI学习建议</div>
+        <div style="font-size:14px;color:#374151;line-height:1.7;">
+          <p style="margin-bottom:8px;">💡 <strong>电学</strong>是当前最薄弱的模块，建议本周重点复习以下内容：</p>
+          <p style="margin-left:20px;margin-bottom:4px;color:#6B7280;">1. 欧姆定律及其应用（串并联电路分析）</p>
+          <p style="margin-left:20px;margin-bottom:4px;color:#6B7280;">2. 电功率计算（额定功率 vs 实际功率）</p>
+          <p style="margin-left:20px;margin-bottom:8px;color:#6B7280;">3. 完成「电学专项练习」共15题</p>
+          <p>📈 <strong>三角函数</strong>已提升至78%，继续保持练习节奏即可稳步提升。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 5: 错题本 ===== -->
+    <div class="page-content" id="page-notebook">
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">全部</button>
+        <button class="filter-tab" data-filter="math">数学</button>
+        <button class="filter-tab" data-filter="english">英语</button>
+        <button class="filter-tab" data-filter="physics">物理</button>
+        <button class="filter-tab" data-filter="chemistry">化学</button>
+      </div>
+
+      <div class="error-table">
+        <div class="error-table-header">
+          <span></span>
+          <span>题目</span>
+          <span>错误次数</span>
+          <span>最近复习</span>
+          <span>状态</span>
+        </div>
+        <div class="error-table-row" data-subject="math">
+          <div class="error-subject-icon math">数</div>
+          <div>
+            <div style="font-weight:500;">二次函数最值求解</div>
+            <div style="font-size:12px;color:#9CA3AF;">已知 y = 2x² - 4x + 1，求最小值...</div>
+          </div>
+          <span style="color:#EF4444;font-weight:600;">3次</span>
+          <span style="color:#6B7280;">2024-07-01</span>
+          <span class="error-status reviewing">复习中</span>
+        </div>
+        <div class="error-table-row" data-subject="physics">
+          <div class="error-subject-icon physics">物</div>
+          <div>
+            <div style="font-weight:500;">牛顿第二定律应用</div>
+            <div style="font-size:12px;color:#9CA3AF;">水平面上的物体受力分析...</div>
+          </div>
+          <span style="color:#F59E0B;font-weight:600;">2次</span>
+          <span style="color:#6B7280;">2024-06-28</span>
+          <span class="error-status reviewing">复习中</span>
+        </div>
+        <div class="error-table-row" data-subject="english">
+          <div class="error-subject-icon english">英</div>
+          <div>
+            <div style="font-weight:500;">定语从句关系词选择</div>
+            <div style="font-size:12px;color:#9CA3AF;">The book ___ I read yesterday...</div>
+          </div>
+          <span style="color:#F59E0B;font-weight:600;">2次</span>
+          <span style="color:#6B7280;">2024-06-25</span>
+          <span class="error-status mastered">已掌握</span>
+        </div>
+        <div class="error-table-row" data-subject="chemistry">
+          <div class="error-subject-icon chemistry">化</div>
+          <div>
+            <div style="font-weight:500;">化学平衡常数计算</div>
+            <div style="font-size:12px;color:#9CA3AF;">已知反应 N₂ + 3H₂ ⇌ 2NH₃...</div>
+          </div>
+          <span style="color:#EF4444;font-weight:600;">4次</span>
+          <span style="color:#6B7280;">2024-06-20</span>
+          <span class="error-status new">未复习</span>
+        </div>
+        <div class="error-table-row" data-subject="math">
+          <div class="error-subject-icon math">数</div>
+          <div>
+            <div style="font-weight:500;">立体几何体积计算</div>
+            <div style="font-size:12px;color:#9CA3AF;">求三棱锥的体积...</div>
+          </div>
+          <span style="color:#F59E0B;font-weight:600;">1次</span>
+          <span style="color:#6B7280;">2024-06-18</span>
+          <span class="error-status mastered">已掌握</span>
+        </div>
+      </div>
+
+      <div class="empty-state hidden" id="notebook-empty">
+        <div class="empty-state-icon">📖</div>
+        <div class="empty-state-text">还没有错题记录</div>
+        <div class="empty-state-sub">开始学习后，错题会自动收集到这里</div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 6: 学习计划 ===== -->
+    <div class="page-content" id="page-plan">
+      <button class="plan-add-btn">+ 添加任务</button>
+
+      <div class="plan-section-title">今天</div>
+      <div class="plan-task-card">
+        <div class="plan-time">08:00</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">数学早读 - 复习函数概念</div>
+          <div class="plan-task-detail">预习第三章内容</div>
+        </div>
+        <span class="task-tag math">数学</span>
+        <div class="task-checkbox done">✓</div>
+      </div>
+      <div class="plan-task-card">
+        <div class="plan-time">10:30</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">物理力学练习卷</div>
+          <div class="plan-task-detail">完成10道计算题</div>
+        </div>
+        <span class="task-tag physics">物理</span>
+        <div class="task-checkbox">✓</div>
+      </div>
+      <div class="plan-task-card">
+        <div class="plan-time">14:00</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">英语阅读理解 ×3</div>
+          <div class="plan-task-detail">Unit 5-7 精读</div>
+        </div>
+        <span class="task-tag english">英语</span>
+        <div class="task-checkbox">✓</div>
+      </div>
+      <div class="plan-task-card">
+        <div class="plan-time">16:30</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">化学实验题专项</div>
+          <div class="plan-task-detail">化学平衡与速率</div>
+        </div>
+        <span class="task-tag chemistry">化学</span>
+        <div class="task-checkbox">✓</div>
+      </div>
+
+      <div class="plan-section-title">即将到来</div>
+      <div class="plan-task-card">
+        <div class="plan-time">明天</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">数学第三章测试</div>
+          <div class="plan-task-detail">二次函数综合</div>
+        </div>
+        <span class="task-tag math">数学</span>
+      </div>
+      <div class="plan-task-card">
+        <div class="plan-time">7/5</div>
+        <div class="plan-task-info">
+          <div class="plan-task-name">物理实验报告</div>
+          <div class="plan-task-detail">牛顿第二定律验证</div>
+        </div>
+        <span class="task-tag physics">物理</span>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 7: 登录注册 ===== -->
+    <div class="page-content" id="page-login" style="padding:0;">
+      <div style="display:flex;min-height:100%;height:100%;">
+        <!-- Left Panel -->
+        <div style="flex:1;background:linear-gradient(135deg,#5046E5,#8B5CF6);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;color:#FFFFFF;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-30%;right:-20%;width:70%;height:160%;background:rgba(255,255,255,0.03);border-radius:50%;"></div>
+          <div style="font-size:32px;font-weight:700;z-index:1;display:flex;align-items:center;gap:10px;">
+            <svg width="40" height="40" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.2)"/><path d="M8 22V12l6 5-6 5zm8-4l6-5v10l-6-5z" fill="white"/></svg>
+            AI学习伴学
+          </div>
+          <div style="font-size:16px;opacity:0.85;z-index:1;margin-top:12px;">AI驱动的个性化学习伴侣</div>
+          <div style="width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:72px;margin-top:40px;z-index:1;">📚</div>
+          <div style="margin-top:30px;z-index:1;text-align:center;font-size:13px;opacity:0.7;">
+            智能诊断 · 精准辅导 · 高效提分
+          </div>
+        </div>
+        <!-- Right Panel -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:60px;max-width:500px;">
+          <div style="width:100%;max-width:380px;" id="loginFormContainer">
+            <h2 style="font-size:24px;font-weight:600;color:#1F2937;text-align:center;margin-bottom:8px;">欢迎回来</h2>
+            <div style="font-size:14px;color:#6B7280;text-align:center;margin-bottom:32px;">登录你的学习账号</div>
+            <div class="form-group" id="emailGroup">
+              <label>邮箱</label>
+              <input type="email" id="loginEmail" placeholder="请输入邮箱地址">
+              <div class="error-text">请输入有效的邮箱地址</div>
+            </div>
+            <div class="form-group" id="passwordGroup">
+              <label>密码</label>
+              <input type="password" id="loginPassword" placeholder="请输入密码">
+              <div class="error-text">密码不能少于6位</div>
+            </div>
+            <button class="login-btn" id="loginBtn" onclick="handleLogin()">登 录</button>
+            <div class="login-divider"><span>或</span></div>
+            <div class="social-login">
+              <button class="social-btn" title="微信登录">💚</button>
+              <button class="social-btn" title="Google登录">🔵</button>
+            </div>
+            <div class="login-switch">还没有账号？<a onclick="alert('注册功能开发中')">立即注册</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 8: AI对话答疑 ===== -->
+    <div class="page-content" id="page-chat" style="padding:0;">
+      <div style="display:flex;min-height:100%;height:100%;">
+        <!-- Chat Sidebar -->
+        <div style="width:240px;min-width:240px;border-right:1px solid #F0EDFF;display:flex;flex-direction:column;padding:16px;background:#FFFFFF;">
+          <button class="back-btn" onclick="switchPage('dashboard')">← 返回</button>
+          <button class="ai-chat-sidebar-btn new-chat">+ 新对话</button>
+          <div class="chat-history-list">
+            <div class="chat-history-item active">二次函数顶点式求解</div>
+            <div class="chat-history-item">牛顿第二定律习题</div>
+            <div class="chat-history-item">化学平衡计算</div>
+            <div class="chat-history-item">三角函数图像分析</div>
+            <div class="chat-history-item">英语定语从句</div>
+          </div>
+        </div>
+        <!-- Chat Main -->
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #F0EDFF;">
+            <span style="padding:4px 10px;background:#EEECFF;color:#5046E5;border-radius:6px;font-size:12px;font-weight:600;">DeepSeek-R1</span>
+            <span style="padding:4px 10px;background:#D1FAE5;color:#059669;border-radius:6px;font-size:12px;font-weight:500;">准确率 98.5%</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;" id="chatMessages">
+            <div class="chat-message ai">
+              <div class="chat-message-bubble">
+                👋 你好！我是AI学习助手，可以帮你解答各科问题。你可以直接输入问题，或者上传教材、错题、试卷的图片让我帮你分析。
+              </div>
+              <div class="chat-message-time">10:25</div>
+            </div>
+            <div class="chat-message user">
+              <div class="chat-message-bubble">
+                帮我解这道题：已知二次函数 f(x) = 2x² - 8x + 5，求f(x)的最小值及对应的x值。
+              </div>
+              <div class="chat-message-time">10:26</div>
+            </div>
+            <div class="chat-message ai">
+              <div class="chat-message-bubble">
+                <strong>解：</strong><br><br>
+                <strong>方法一（配方法）：</strong><br>
+                f(x) = 2x² - 8x + 5<br>
+                = 2(x² - 4x) + 5<br>
+                = 2(x² - 4x + 4 - 4) + 5<br>
+                = 2[(x - 2)² - 4] + 5<br>
+                = 2(x - 2)² - 8 + 5<br>
+                = <strong>2(x - 2)² - 3</strong><br><br>
+                <strong>方法二（公式法）：</strong><br>
+                x = -b/(2a) = 8/(2×2) = <strong>2</strong><br>
+                最小值 = (4ac - b²)/(4a) = (4×2×5 - 64)/(4×2) = (40-64)/8 = <strong>-3</strong><br><br>
+                ✅ <strong>当 x = 2 时，f(x) 取最小值 f(2) = -3</strong>
+              </div>
+              <div class="chat-message-time">10:26</div>
+              <div class="accuracy-bar">
+                置信度
+                <div class="accuracy-bar-fill"><div class="accuracy-bar-fill-inner" style="width:98%;"></div></div>
+                98%
+              </div>
+            </div>
+            <div class="upload-tool-block" style="align-self:flex-start;margin-top:4px;">
+              <div class="upload-tool-icon">📄</div>
+              <div class="upload-tool-info">
+                <div class="upload-tool-name">数学试卷_第三章.pdf</div>
+                <div class="upload-tool-status">✓ 识别完成 · 共12题</div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-composer">
+            <div class="chat-composer-actions">
+              <button class="composer-action-btn">
+                <span class="composer-action-icon">📸</span> 拍照
+              </button>
+              <button class="composer-action-btn">
+                <span class="composer-action-icon">📎</span> 上传文件
+              </button>
+              <button class="composer-action-btn">
+                <span class="composer-action-icon">📝</span> 错题/试卷
+              </button>
+            </div>
+            <div class="composer-input-row">
+              <input type="text" placeholder="输入问题，或上传教材/错题/试卷...  |  Enter 发送" id="chatInput">
+              <button class="composer-send-btn" onclick="sendChatMessage()">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 9: AI解答结果 ===== -->
+    <div class="page-content" id="page-results" style="padding:0;">
+      <div style="display:flex;flex-direction:column;min-height:100%;">
+        <!-- Result Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #F0EDFF;background:#FFFFFF;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="back-btn" style="margin-bottom:0;" onclick="switchPage('chat')">← 返回</button>
+            <span style="padding:6px 14px;background:#D1FAE5;color:#059669;border-radius:8px;font-size:13px;font-weight:600;">✓ AI 已校验 · 可信 98.5%</span>
+          </div>
+          <span style="font-size:12px;color:#9CA3AF;">DeepSeek-R1 · 刚刚生成</span>
+        </div>
+
+        <!-- Content -->
+        <div style="flex:1;overflow-y:auto;padding:24px;">
+          <div class="result-grid">
+            <!-- Question Card -->
+            <div class="question-card">
+              <span class="question-subject-tag">数学 · 二次函数</span>
+              <div class="question-text">
+                已知二次函数 f(x) = 2x² - 8x + 5，求 f(x) 的最小值及对应的 x 值。
+              </div>
+              <div class="question-image-placeholder">
+                📐 题目配图（如有）
+              </div>
+            </div>
+
+            <!-- Answer Card -->
+            <div class="card">
+              <div class="card-title mb-16">解答步骤</div>
+
+              <div class="answer-step">
+                <div class="answer-step-label">步骤 1：配方法化简</div>
+                <div class="answer-step-content">
+                  f(x) = 2x² - 8x + 5<br>
+                  = 2(x² - 4x) + 5<br>
+                  = 2(x² - 4x + 4 - 4) + 5<br>
+                  = 2(x - 2)² - 3
+                </div>
+              </div>
+
+              <div class="answer-step">
+                <div class="answer-step-label">步骤 2：确定顶点</div>
+                <div class="answer-step-content">
+                  由 f(x) = 2(x - 2)² - 3 可知：<br>
+                  顶点坐标为 (2, -3)<br>
+                  ∵ a = 2 &gt; 0，开口向上<br>
+                  ∴ x = 2 时取最小值
+                </div>
+              </div>
+
+              <div class="answer-step">
+                <div class="answer-step-label">步骤 3：公式法验证</div>
+                <div class="answer-step-content">
+                  x = -b/(2a) = 8/4 = 2<br>
+                  f(2) = 2×4 - 8×2 + 5 = 8 - 16 + 5 = -3<br>
+                  结果一致 ✓
+                </div>
+              </div>
+
+              <div class="answer-final">
+                <div class="answer-final-label">最终答案</div>
+                <div class="answer-final-value">当 x = 2 时，最小值 f(2) = -3</div>
+              </div>
+
+              <div class="knowledge-tags">
+                <button class="knowledge-tag">二次函数 →</button>
+                <button class="knowledge-tag">配方法 →</button>
+                <button class="knowledge-tag">顶点式 →</button>
+                <button class="knowledge-tag">公式法 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="result-actions">
+            <button class="result-action-btn primary">💾 保存到错题本</button>
+            <button class="result-action-btn secondary">💬 继续提问</button>
+            <button class="result-action-btn secondary">📤 分享</button>
+          </div>
+
+          <!-- Error State (hidden by default) -->
+          <div class="result-error-state hidden" id="result-error">
+            <div style="font-size:40px;margin-bottom:12px;">⚠️</div>
+            <div style="font-size:15px;font-weight:500;margin-bottom:8px;">生成遇到问题，请重试</div>
+            <span class="retry-link" onclick="document.getElementById('result-error').classList.add('hidden')">点击重试</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-container -->
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// Page titles
+const pageTitles = {
+  dashboard: '学习概览',
+  growth: '成长档案',
+  tutoring: 'AI智能辅导',
+  analytics: '学情分析',
+  notebook: '错题本',
+  plan: '学习计划',
+  login: '登录注册',
+  chat: 'AI对话答疑',
+  results: 'AI解答结果'
+};
+
+// Current active page
+let currentPage = 'dashboard';
+
+// Switch page
+function switchPage(pageName) {
+  // Deactivate all pages
+  document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+
+  // Activate target page
+  const targetPage = document.getElementById('page-' + pageName);
+  if (targetPage) {
+    targetPage.classList.add('active');
+  }
+
+  // Update top tabs
+  document.querySelectorAll('.top-tab').forEach(t => {
+    t.classList.remove('active');
+    if (t.dataset.page === pageName) t.classList.add('active');
+  });
+
+  // Update sidebar nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    if (n.dataset.page === pageName) n.classList.add('active');
+  });
+
+  // Update header title
+  const headerTitle = document.getElementById('headerTitle');
+  if (headerTitle && pageTitles[pageName]) {
+    headerTitle.textContent = pageTitles[pageName];
+  }
+
+  // Handle special page layouts
+  const mainApp = document.getElementById('mainApp');
+  const mainContent = document.getElementById('mainContent');
+  const sidebar = document.querySelector('.sidebar');
+  const headerBar = document.getElementById('headerBar');
+  const topTabs = document.getElementById('topTabs');
+
+  // Reset display
+  if (sidebar) sidebar.style.display = '';
+  if (headerBar) headerBar.style.display = '';
+  if (topTabs) topTabs.style.display = '';
+
+  // Pages 7, 8, 9 have different layouts
+  if (pageName === 'login' || pageName === 'chat' || pageName === 'results') {
+    if (sidebar) sidebar.style.display = 'none';
+    if (headerBar) headerBar.style.display = 'none';
+    if (topTabs) topTabs.style.display = 'none';
+    if (mainApp) mainApp.style.background = '#FFFFFF';
+    if (mainContent) mainContent.style.background = '#FFFFFF';
+  } else {
+    if (mainApp) mainApp.style.background = '';
+    if (mainContent) mainContent.style.background = 'linear-gradient(135deg, #F9F9FB 0%, #EFEDFF 100%)';
+  }
+
+  currentPage = pageName;
+}
+
+// Event delegation for navigation
+document.addEventListener('click', function(e) {
+  // Top tabs
+  if (e.target.classList.contains('top-tab')) {
+    switchPage(e.target.dataset.page);
+  }
+  // Sidebar nav items
+  if (e.target.classList.contains('nav-item') || e.target.closest('.nav-item')) {
+    const navItem = e.target.classList.contains('nav-item') ? e.target : e.target.closest('.nav-item');
+    switchPage(navItem.dataset.page);
+  }
+  // Back buttons
+  if (e.target.classList.contains('back-btn') || e.target.closest('.back-btn')) {
+    const btn = e.target.classList.contains('back-btn') ? e.target : e.target.closest('.back-btn');
+    const target = btn.getAttribute('onclick');
+    if (target && target.includes("switchPage")) {
+      const match = target.match(/'([^']+)'/);
+      if (match) switchPage(match[1]);
+    }
+  }
+  // Filter tabs (notebook)
+  if (e.target.classList.contains('filter-tab')) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    filterNotebook(e.target.dataset.filter);
+  }
+  // Subject chips (tutoring)
+  if (e.target.classList.contains('subject-chip')) {
+    document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+  // Task checkboxes
+  if (e.target.classList.contains('task-checkbox') && !e.target.classList.contains('done')) {
+    e.target.classList.add('done');
+    e.target.textContent = '✓';
+  } else if (e.target.classList.contains('task-checkbox') && e.target.classList.contains('done')) {
+    e.target.classList.remove('done');
+    e.target.textContent = '✓';
+  }
+});
+
+// Filter notebook entries
+function filterNotebook(subject) {
+  const rows = document.querySelectorAll('#page-notebook .error-table-row');
+  const empty = document.getElementById('notebook-empty');
+  let visibleCount = 0;
+
+  rows.forEach(row => {
+    if (subject === 'all' || row.dataset.subject === subject) {
+      row.style.display = '';
+      visibleCount++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  if (empty) {
+    empty.classList.toggle('hidden', visibleCount > 0);
+  }
+}
+
+// Login handling
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const btn = document.getElementById('loginBtn');
+  const emailGroup = document.getElementById('emailGroup');
+  const passwordGroup = document.getElementById('passwordGroup');
+
+  // Reset errors
+  emailGroup.classList.remove('error');
+  passwordGroup.classList.remove('error');
+  document.getElementById('loginEmail').classList.remove('error');
+  document.getElementById('loginPassword').classList.remove('error');
+
+  let hasError = false;
+
+  if (!email || !email.includes('@')) {
+    emailGroup.classList.add('error');
+    document.getElementById('loginEmail').classList.add('error');
+    hasError = true;
+  }
+
+  if (!password || password.length < 6) {
+    passwordGroup.classList.add('error');
+    document.getElementById('loginPassword').classList.add('error');
+    hasError = true;
+  }
+
+  if (hasError) return;
+
+  // Loading state
+  btn.disabled = true;
+  btn.textContent = '登录中...';
+
+  // Simulate login
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = '登 录';
+    switchPage('dashboard');
+  }, 1500);
+}
+
+// Chat message sending
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  const messagesContainer = document.getElementById('chatMessages');
+  if (!messagesContainer) return;
+
+  // Add user message
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-message user';
+  userMsg.innerHTML = `
+    <div class="chat-message-bubble">${escapeHtml(text)}</div>
+    <div class="chat-message-time">${time}</div>
+  `;
+  messagesContainer.appendChild(userMsg);
+
+  // Show typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = `
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+  `;
+  typing.id = 'typingIndicator';
+  messagesContainer.appendChild(typing);
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+  // Clear input
+  input.value = '';
+
+  // Simulate AI response
+  setTimeout(() => {
+    if (typing.parentNode) typing.remove();
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'chat-message ai';
+    aiMsg.innerHTML = `
+      <div class="chat-message-bubble">
+        这是一个模拟的AI回复。在实际应用中，这里会连接到真实的AI模型来回答你的问题：「${escapeHtml(text)}」
+      </div>
+      <div class="chat-message-time">${time}</div>
+      <div class="accuracy-bar">
+        置信度
+        <div class="accuracy-bar-fill"><div class="accuracy-bar-fill-inner" style="width:95%;"></div></div>
+        95%
+      </div>
+    `;
+    messagesContainer.appendChild(aiMsg);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }, 2000);
+}
+
+// Helper: escape HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Chat message sending (AI辅导页)
+function sendTutorMessage() {
+  const input = document.getElementById('tutorInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  const chatArea = document.getElementById('tutorChatArea');
+  if (!chatArea) return;
+
+  // Add user question
+  const userQ = document.createElement('div');
+  userQ.className = 'chat-qa';
+  userQ.innerHTML = '<div class="chat-qa-question"><span style="color:#5046E5;">Q:</span> ' + escapeHtml(text) + '</div>';
+  chatArea.appendChild(userQ);
+
+  // Clear input
+  input.value = '';
+
+  // Add loading placeholder
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'chat-qa';
+  loadingDiv.id = 'tutorLoading';
+  loadingDiv.innerHTML = '<div class="chat-qa-answer" style="color:#999;">AI 正在思考...</div>';
+  chatArea.appendChild(loadingDiv);
+  chatArea.scrollTop = chatArea.scrollHeight;
+
+  // Simulate AI response
+  setTimeout(() => {
+    if (loadingDiv.parentNode) loadingDiv.remove();
+    const aiA = document.createElement('div');
+    aiA.className = 'chat-qa';
+    aiA.innerHTML = '<div class="chat-qa-answer">这是一个模拟的AI回复。在实际应用中，这里会连接到真实的AI模型来回答你的问题：「' + escapeHtml(text) + '」</div>';
+    chatArea.appendChild(aiA);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }, 1500);
+}
+
+// Chat input Enter key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const activeEl = document.activeElement;
+    if (activeEl === document.getElementById('chatInput')) {
+      e.preventDefault();
+      sendChatMessage();
+    } else if (activeEl === document.getElementById('tutorInput')) {
+      e.preventDefault();
+      sendTutorMessage();
+    }
+  }
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  switchPage('dashboard');
+});
+</script>
+
+</body>
+</html>
